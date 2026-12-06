@@ -1,0 +1,28 @@
+{% extends "base_app.html" %}
+{% block title %}Task created{% endblock %}
+{% block breadcrumbs %}
+<nav aria-label="Breadcrumb"><ol class="breadcrumbs">
+  <li><a href="{{ url_for('tasks') }}">My Tasks</a></li>
+  <li aria-current="page">Task created</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<section class="notice">
+  <svg class="success-check" viewBox="0 0 52 52" role="img" aria-label="Success">
+    <circle class="success-check__circle" cx="26" cy="26" r="23"></circle>
+    <path class="success-check__mark" d="M15 27l7.500 7.500L37.500 19"></path>
+  </svg>
+  <h1 class="notice__title">Task created</h1>
+  <p class="notice__text">Your task was encrypted and saved.</p>
+  <dl class="summary">
+    <div><dt>Title</dt><dd>{{ task.title }}</dd></div>
+    <div><dt>Due date</dt><dd>{{ task.due_date|day }}</dd></div>
+    <div><dt>Status</dt><dd><span class="pill pill--{{ task.status }}">{{ task.status_label }}</span></dd></div>
+  </dl>
+  <div class="notice__actions">
+    <a class="btn btn--primary" href="{{ url_for('task_detail', public_id=task.public_id) }}">View task</a>
+    <a class="btn btn--secondary" href="{{ url_for('task_new') }}">{{ icon('plus') }}Create another</a>
+    <a class="btn btn--ghost" href="{{ url_for('tasks') }}">Back to My Tasks</a>
+  </div>
+</section>
+{% endblock %}

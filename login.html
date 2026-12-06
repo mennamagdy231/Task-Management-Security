@@ -1,0 +1,45 @@
+{% extends "base_public.html" %}
+{% from "partials/_form_field.html" import field, password_field with context %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth">
+  {% include "partials/_brand_panel.html" %}
+  <section class="auth__form">
+    <div class="auth-card{% if error %} shake{% endif %}">
+      <h1 class="auth-card__title">Welcome back</h1>
+      <p class="auth-card__sub">Log in to see your tasks.</p>
+
+      {% if error %}
+      <div class="alert alert--error" role="alert" id="login-error">{{ icon('alert') }}<p>{{ error }}</p></div>
+      {% endif %}
+
+      <form class="form{% if error %} form--error{% endif %}" method="post" action="{{ url_for('login') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field{% if error %} field--invalid{% endif %}">
+          <div class="field__head"><label class="field__label" for="f-email">E-mail</label></div>
+          <input class="input" id="f-email" name="email" type="email" value="{{ email }}" autocomplete="username"
+                 maxlength="{{ limits.email }}" required autofocus
+                 {% if error %}aria-invalid="true" aria-describedby="login-error"{% endif %}>
+        </div>
+        <div class="field{% if error %} field--invalid{% endif %}">
+          <div class="field__head"><label class="field__label" for="f-password">Password</label></div>
+          <div class="input-group">
+            <input class="input" id="f-password" name="password" type="password" autocomplete="current-password"
+                   maxlength="{{ limits.password_max }}" required
+                   {% if error %}aria-invalid="true" aria-describedby="login-error"{% endif %}>
+            <button type="button" class="input-group__btn" data-toggle-password="f-password" aria-label="Show password" aria-pressed="false">
+              {{ icon('eye', 'eye-on') }}{{ icon('eye-off', 'eye-off') }}
+            </button>
+          </div>
+        </div>
+        <div class="form__row">
+          <span class="muted">Forgot your password?</span>
+          <a class="link" href="{{ url_for('password_forgot') }}">Reset it</a>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Log in</button>
+      </form>
+      <p class="auth-card__foot">New here? <a class="link" href="{{ url_for('register') }}">Create an account</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

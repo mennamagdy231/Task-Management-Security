@@ -1,0 +1,11 @@
+{# Toast region. Server-side flash messages are rendered here; app.js adds more at runtime. #}
+<div class="toasts" id="toasts" role="region" aria-label="Notifications" aria-live="polite">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  {% set kind = category if category in ('success', 'error', 'warning', 'info') else 'info' %}
+  <div class="toast toast--{{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}" data-toast="{{ kind }}">
+    {{ icon('check-circle' if kind == 'success' else 'alert' if kind in ('error', 'warning') else 'info', 'toast__icon') }}
+    <p class="toast__msg">{{ message }}</p>
+    <button type="button" class="toast__close" data-toast-close aria-label="Dismiss notification">{{ icon('x') }}</button>
+  </div>
+  {% endfor %}
+</div>

@@ -1,0 +1,87 @@
+{% extends "base_app.html" %}
+{% set heads = {
+  'all': ('My Tasks', 'Everything on your list.', 'list'),
+  'pending': ('Pending', 'Tasks waiting to be started.', 'clock'),
+  'in_progress': ('In progress', 'Tasks you are working on right now.', 'play'),
+  'done': ('Completed', 'Finished tasks. Nice work!', 'check-circle')
+} %}
+{% set empties = {
+  'all': ('inbox', 'No tasks yet', 'Create your first task to get started.', 'Create task', url_for('task_new')),
+  'pending': ('clock', 'Nothing pending', 'New tasks you create will show up here.', 'Create task', url_for('task_new')),
+  'in_progress': ('play', 'Nothing in progress', 'Start one from Pending.', None, url_for('tasks', status='pending')),
+  'done': ('check-circle', 'No completed tasks yet', 'Tasks you mark as done will be listed here.', None, url_for('tasks'))
+} %}
+{% block title %}{{ heads[status][0] }}{% endblock %}
+{% block content %}
+<header class="page-head{% if status == 'done' %} page-head--success{% endif %}">
+  <div>
+    <h1 class="page-head__title">{{ icon(heads[status][2]) }} {{ heads[status][0] }}
+      <span class="badge" data-count="{{ status }}">{{ counts[status] }}</span></h1>
+    <p class="page-head__sub">{{ heads[status][1] }}</p>
+  </div>
+  <div class="page-head__actions">
+    {% if status == 'done' %}
+    <form method="post" action="{{ url_for('tasks_clear_completed') }}" data-ajax="clear" {% if not tasks %}hidden{% endif %} data-has-tasks
+          data-confirm-title="Clear all completed tasks?" data-confirm-text="Every completed task will be permanently deleted. This cannot be undone."
+          data-confirm-action="Clear completed">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn--danger-ghost">{{ icon('trash') }}Clear completed</button>
+    </form>
+    {% endif %}
+    <a class="btn btn--primary" href="{{ url_for('task_new') }}">{{ icon('plus') }}Create task</a>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Filter tasks by status">
+  {% for key, label in (('all', 'All'), ('pending', 'Pending'), ('in_progress', 'In progress'), ('done', 'Completed')) %}
+  <a class="tab{% if status == key %} is-active{% endif %}" {% if status == key %}aria-current="page"{% endif %}
+     href="{{ url_for('tasks', status=key, sort=sort) if key != 'all' else url_for('tasks', sort=sort) }}">
+    {{ label }} <span class="tab__count" data-count="{{ key }}">{{ counts[key] }}</span>
+  </a>
+  {% endfor %}
+</nav>
+
+<form class="toolbar" method="get" action="{{ url_for('tasks') }}" role="search">
+  {% if status != 'all' %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <div class="toolbar__search">
+    {{ icon('search') }}
+    <label class="sr-only" for="f-q">Search tasks</label>
+    <input class="input" id="f-q" type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Search title or details">
+  </div>
+  <label class="sr-only" for="f-sort">Sort by</label>
+  <select class="input" id="f-sort" name="sort" data-autosubmit>
+    <option value="created" {% if sort == 'created' %}selected{% endif %}>Newest first</option>
+    <option value="due" {% if sort == 'due' %}selected{% endif %}>Due date</option>
+  </select>
+  <button type="submit" class="btn btn--secondary">Apply</button>
+  {% if q %}<a class="btn btn--ghost" href="{{ url_for('tasks', status=status) if status != 'all' else url_for('tasks') }}">Clear search</a>{% endif %}
+</form>
+
+{% if truncated %}
+<div class="alert alert--info" role="status">{{ icon('info') }}<p>Showing the first 500 tasks. Use the filters to narrow the list.</p></div>
+{% endif %}
+
+<div class="task-list" data-task-list>
+  {% for task in tasks %}
+    {% with view_status = status %}{% include "partials/_task_card.html" %}{% endwith %}
+  {% endfor %}
+</div>
+
+<div data-empty {% if tasks %}hidden{% endif %}>
+  {% if q %}
+    {% with empty_icon='search', empty_title='No tasks match your search', empty_text='Try a different word, or clear the search.', empty_cta=None %}
+      {% include "partials/_empty_state.html" %}
+    {% endwith %}
+  {% else %}
+    {% set e = empties[status] %}
+    <div class="empty">
+      <div class="empty__icon">{{ icon(e[0]) }}</div>
+      <h2 class="empty__title">{{ e[1] }}</h2>
+      <p class="empty__text">{{ e[2] }}</p>
+      {% if e[3] %}<a class="btn btn--primary" href="{{ e[4] }}">{{ icon('plus') }}{{ e[3] }}</a>
+      {% elif status == 'in_progress' %}<a class="btn btn--secondary" href="{{ e[4] }}">Go to Pending {{ icon('arrow-right') }}</a>
+      {% else %}<a class="btn btn--secondary" href="{{ e[4] }}">View all tasks</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

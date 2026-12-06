@@ -1,0 +1,48 @@
+{% extends "base_app.html" %}
+{% from "partials/_form_field.html" import field, textarea_field, error_text with context %}
+{% set editing = mode == 'edit' %}
+{% block title %}{{ 'Edit task' if editing else 'Create task' }}{% endblock %}
+{% block breadcrumbs %}
+<nav aria-label="Breadcrumb"><ol class="breadcrumbs">
+  <li><a href="{{ url_for('tasks') }}">My Tasks</a></li>
+  <li aria-current="page">{{ 'Edit task' if editing else 'Create task' }}</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">{{ 'Edit task' if editing else 'Create a task' }}</h1>
+    <p class="page-head__sub">Title and details are encrypted before they are saved.</p>
+  </div>
+</header>
+
+<section class="card card--form">
+  {% if errors %}
+  <div class="alert alert--error" role="alert">{{ icon('alert') }}<p>Please fix the highlighted field{{ 's' if errors|length > 1 else '' }}.</p></div>
+  {% endif %}
+  <form class="form" method="post" novalidate
+        action="{{ url_for('task_edit', public_id=task.public_id) if editing else url_for('task_new') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ field('title', 'Title', value=task.title, error=errors.get('title'), counter=True,
+             maxlength=limits.title, required='required', autofocus='autofocus', autocomplete='off') }}
+    {{ textarea_field('details', 'Details', value=task.details, error=errors.get('details'), counter=True,
+                      help='Optional. Notes, links, steps… anything that helps.', maxlength=limits.details, rows=6) }}
+    <div class="grid-2">
+      {{ field('due_date', 'Due date', type='date', value=task.due_date or '', error=errors.get('due_date'), help='Optional.') }}
+      <div class="field{% if errors.get('status') %} field--invalid{% endif %}">
+        <div class="field__head"><label class="field__label" for="f-status">Status</label></div>
+        <select class="input" id="f-status" name="status" aria-describedby="e-status" {% if errors.get('status') %}aria-invalid="true"{% endif %}>
+          {% for value, label in status_labels.items() %}
+          <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <p class="field__error" id="e-status" {% if not errors.get('status') %}hidden{% endif %}>{{ icon('alert') }}<span>{{ errors.get('status', '') }}</span></p>
+      </div>
+    </div>
+    <div class="form__actions">
+      <button type="submit" class="btn btn--primary">{{ icon('check') }}{{ 'Save changes' if editing else 'Create task' }}</button>
+      <a class="btn btn--ghost" href="{{ url_for('task_detail', public_id=task.public_id) if editing else url_for('tasks') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

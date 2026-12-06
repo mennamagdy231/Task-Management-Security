@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block body_class %}public{% endblock %}
+{% block shell %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}">
+    <span class="brand__mark">{{ icon('shield') }}</span>
+    <span class="brand__name">Secure Task Manager</span>
+  </a>
+  <nav class="topbar__actions" aria-label="Account">
+    <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark theme">
+      {{ icon('moon', 'theme-icon theme-icon--moon') }}{{ icon('sun', 'theme-icon theme-icon--sun') }}
+    </button>
+    {% if not current_user %}
+    <a class="btn btn--ghost btn--sm" href="{{ url_for('login') }}">Log in</a>
+    <a class="btn btn--primary btn--sm topbar__cta" href="{{ url_for('register') }}">Create account</a>
+    {% endif %}
+  </nav>
+</header>
+<main id="main" class="public-main" tabindex="-1">
+  {% block content %}{% endblock %}
+</main>
+<footer class="public-footer">
+  <p>{{ icon('lock') }} Encrypted at rest · Server-side sessions · Tamper-evident audit log</p>
+</footer>
+{% endblock %}

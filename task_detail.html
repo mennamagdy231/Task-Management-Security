@@ -1,0 +1,62 @@
+{% extends "base_app.html" %}
+{% from "partials/_task_actions.html" import status_buttons, delete_form %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block breadcrumbs %}
+<nav aria-label="Breadcrumb"><ol class="breadcrumbs">
+  <li><a href="{{ url_for('tasks') }}">My Tasks</a></li>
+  <li aria-current="page">Task</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+{% set order = ['pending', 'in_progress', 'done'] %}
+{% set position = order.index(task.status) %}
+<article class="task-detail">
+  <header class="page-head">
+    <div>
+      <h1 class="page-head__title prewrap">{{ task.title }}</h1>
+      <p class="page-head__sub">
+        <span class="pill pill--{{ task.status }}">{{ task.status_label }}</span>
+        <span class="due{% if task.overdue %} due--overdue{% elif task.due_soon %} due--soon{% endif %}">{{ icon('calendar') }}{% if task.overdue %}Overdue · {% endif %}{% if task.due_date %}Due {{ task.due_date|day }}{% else %}No due date{% endif %}</span>
+      </p>
+    </div>
+    <div class="page-head__actions">
+      <a class="btn btn--secondary" href="{{ url_for('task_edit', public_id=task.public_id) }}">{{ icon('edit') }}Edit</a>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Progress">
+    <ol class="stepper">
+      {% for key in order %}
+      <li class="stepper__step{% if loop.index0 < position or task.status == 'done' %} is-done{% elif loop.index0 == position %} is-current{% endif %}"
+          {% if loop.index0 == position %}aria-current="step"{% endif %}>
+        <span class="stepper__dot">{% if loop.index0 < position or task.status == 'done' %}{{ icon('check') }}{% else %}{{ loop.index }}{% endif %}</span>
+        <span class="stepper__label">{{ status_labels[key] if key != 'done' else 'Done' }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    <div class="detail-actions">
+      {{ status_buttons(task, 'all', 'detail', 'nav') }}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Details</h2></div>
+    {% if task.details %}<p class="prewrap">{{ task.details }}</p>{% else %}<p class="muted">No details were added to this task.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Information</h2></div>
+    <dl class="meta">
+      <dt>Status</dt><dd>{{ task.status_label }}</dd>
+      <dt>Due date</dt><dd>{{ task.due_date|day }}</dd>
+      <dt>Created</dt><dd>{{ task.created_at|dt }}</dd>
+      <dt>Last updated</dt><dd>{{ task.updated_at|dt }}</dd>
+    </dl>
+  </section>
+
+  <div class="detail-actions">
+    <a class="btn btn--ghost" href="{{ url_for('tasks') }}">Back to My Tasks</a>
+    {{ delete_form(task, 'all', '', 'nav', False) }}
+  </div>
+</article>
+{% endblock %}

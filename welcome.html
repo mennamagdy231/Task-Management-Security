@@ -1,0 +1,31 @@
+{% extends "base_public.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="hero__eyebrow">{{ icon('shield') }} Security-first task manager</p>
+  <h1 class="hero__title">Get things done. Keep them private.</h1>
+  <p class="hero__lead">Secure Task Manager keeps your to-do list encrypted, your sessions protected and every sensitive action on record.</p>
+  <div class="hero__actions">
+    <a class="btn btn--primary" href="{{ url_for('register') }}">Create account {{ icon('arrow-right') }}</a>
+    <a class="btn btn--secondary" href="{{ url_for('login') }}">Log in</a>
+  </div>
+</section>
+
+<section class="features" aria-label="Features">
+  <article class="feature">
+    <div class="feature__icon">{{ icon('lock') }}</div>
+    <h2 class="feature__title">Encrypted tasks</h2>
+    <p class="feature__text">Task titles and details are encrypted before they are stored. Only you can read them once you are logged in.</p>
+  </article>
+  <article class="feature">
+    <div class="feature__icon">{{ icon('key') }}</div>
+    <h2 class="feature__title">Secure sessions</h2>
+    <p class="feature__text">Sessions live on the server, expire when you are idle and are revoked the moment you log out or change your password.</p>
+  </article>
+  <article class="feature">
+    <div class="feature__icon">{{ icon('activity') }}</div>
+    <h2 class="feature__title">Audit trail</h2>
+    <p class="feature__text">Log-ins, password changes and task actions are written to a tamper-evident log you can review from your account.</p>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,3 @@
+# Generated on first run. Keep this file private and never commit it.
+SECRET_KEY=a1011da26f53a055e7b15cc12baaa66aeb483e94ed1f417b8e212bbda501e2d1
+FERNET_KEY=KgOb_LJ5kQUM99H1kfBUHOz3DIFU_5edI_zpnrx9AjQ=

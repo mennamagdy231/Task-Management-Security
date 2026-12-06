@@ -1,0 +1,35 @@
+{# Task action forms. Plain POST forms that work without JavaScript; app.js upgrades
+   forms carrying data-ajax to fetch() with toasts and in-place updates. #}
+
+{% macro status_form(task, to, label, icon_name, style='secondary', view_status='all', return_to='', ajax='card') %}
+<form method="post" action="{{ url_for('task_status', public_id=task.public_id) }}" data-ajax="{{ ajax }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="status" value="{{ to }}">
+  <input type="hidden" name="view_status" value="{{ view_status }}">
+  <input type="hidden" name="return_to" value="{{ return_to }}">
+  <button type="submit" class="btn btn--{{ style }} btn--sm">{{ icon(icon_name) }}{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro delete_form(task, view_status='all', return_to='', ajax='card', small=True) %}
+<form method="post" action="{{ url_for('task_delete', public_id=task.public_id) }}" data-ajax="{{ ajax }}"
+      data-confirm-title="Delete this task?" data-confirm-text="“{{ task.title|truncate(60) }}” will be permanently deleted. This cannot be undone."
+      data-confirm-action="Delete task">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="view_status" value="{{ view_status }}">
+  <input type="hidden" name="return_to" value="{{ return_to }}">
+  <button type="submit" class="btn btn--danger-ghost{% if small %} btn--sm{% endif %}">{{ icon('trash') }}Delete</button>
+</form>
+{% endmacro %}
+
+{% macro status_buttons(task, view_status='all', return_to='', ajax='card') %}
+  {% if task.status == 'pending' %}
+    {{ status_form(task, 'in_progress', 'Start', 'play', 'secondary', view_status, return_to, ajax) }}
+    {{ status_form(task, 'done', 'Mark done', 'check', 'success', view_status, return_to, ajax) }}
+  {% elif task.status == 'in_progress' %}
+    {{ status_form(task, 'done', 'Mark done', 'check', 'success', view_status, return_to, ajax) }}
+    {{ status_form(task, 'pending', 'Back to pending', 'undo', 'ghost', view_status, return_to, ajax) }}
+  {% else %}
+    {{ status_form(task, 'pending', 'Reopen', 'undo', 'secondary', view_status, return_to, ajax) }}
+  {% endif %}
+{% endmacro %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block body_class %}app{% endblock %}
+{% block shell %}
+{% set ep = request.endpoint or '' %}
+<div class="shell">
+  <header class="mobilebar">
+    <button type="button" class="icon-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
+      {{ icon('menu') }}
+    </button>
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand__mark">{{ icon('shield') }}</span>
+      <span class="brand__name">Secure Task Manager</span>
+    </a>
+    <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark theme">
+      {{ icon('moon', 'theme-icon theme-icon--moon') }}{{ icon('sun', 'theme-icon theme-icon--sun') }}
+    </button>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <a class="brand sidebar__brand" href="{{ url_for('dashboard') }}">
+      <span class="brand__mark">{{ icon('shield') }}</span>
+      <span class="brand__name">Secure Task Manager</span>
+    </a>
+    <nav class="sidebar__nav" aria-label="Main">
+      <a class="navlink" href="{{ url_for('dashboard') }}" {% if ep == 'dashboard' %}aria-current="page"{% endif %}>{{ icon('grid') }}<span>Dashboard</span></a>
+      <a class="navlink" href="{{ url_for('tasks') }}" {% if ep in ('tasks', 'task_detail', 'task_edit', 'task_created') %}aria-current="page"{% endif %}>{{ icon('list') }}<span>My Tasks</span></a>
+      <a class="navlink" href="{{ url_for('task_new') }}" {% if ep == 'task_new' %}aria-current="page"{% endif %}>{{ icon('plus') }}<span>Create Task</span></a>
+      <a class="navlink" href="{{ url_for('account') }}" {% if ep in ('account', 'account_password') %}aria-current="page"{% endif %}>{{ icon('user') }}<span>Account</span></a>
+    </nav>
+    <div class="sidebar__foot">
+      <p class="sidebar__user" title="{{ current_user.email }}">{{ icon('user') }}<span>{{ current_user.email }}</span></p>
+      <button type="button" class="navlink navlink--btn sidebar__theme" data-theme-toggle>
+        {{ icon('moon', 'theme-icon theme-icon--moon') }}{{ icon('sun', 'theme-icon theme-icon--sun') }}<span>Switch theme</span>
+      </button>
+      <a class="navlink navlink--logout" href="{{ url_for('logout_confirm') }}" data-logout-link {% if ep == 'logout_confirm' %}aria-current="page"{% endif %}>{{ icon('logout') }}<span>Log out</span></a>
+    </div>
+  </aside>
+  <div class="scrim" data-nav-close></div>
+
+  <main id="main" class="main" tabindex="-1">
+    {% block breadcrumbs %}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+
+{% block dialogs %}
+<dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <div class="dialog__icon dialog__icon--danger">{{ icon('alert') }}</div>
+  <h2 class="dialog__title" id="confirm-title" data-confirm-title>Are you sure?</h2>
+  <p class="dialog__text" id="confirm-text" data-confirm-text>This cannot be undone.</p>
+  <div class="dialog__actions">
+    <button type="button" class="btn btn--secondary" data-close-dialog>Cancel</button>
+    <button type="button" class="btn btn--danger" data-confirm-ok>Delete</button>
+  </div>
+</dialog>
+
+<dialog class="dialog" id="logout-dialog" aria-labelledby="logout-title" aria-describedby="logout-text">
+  <div class="dialog__icon">{{ icon('logout') }}</div>
+  <h2 class="dialog__title" id="logout-title">Log out of Secure Task Manager?</h2>
+  <p class="dialog__text" id="logout-text">Your session will be ended on this device.</p>
+  <form class="dialog__actions" method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="button" class="btn btn--secondary" data-close-dialog>Stay logged in</button>
+    <button type="submit" class="btn btn--primary">Yes, log out</button>
+  </form>
+</dialog>
+{% endblock %}

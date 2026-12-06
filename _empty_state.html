@@ -1,0 +1,7 @@
+{# Usage: {% with empty_icon='inbox', empty_title='…', empty_text='…', empty_cta='…', empty_href='…' %}{% include %}{% endwith %} #}
+<div class="empty">
+  <div class="empty__icon">{{ icon(empty_icon|default('inbox')) }}</div>
+  <h2 class="empty__title">{{ empty_title }}</h2>
+  {% if empty_text %}<p class="empty__text">{{ empty_text }}</p>{% endif %}
+  {% if empty_cta %}<a class="btn btn--primary" href="{{ empty_href }}">{{ icon('plus') }}{{ empty_cta }}</a>{% endif %}
+</div>

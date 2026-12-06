@@ -1,0 +1,27 @@
+{% extends "base_public.html" %}
+{% from "partials/_form_field.html" import password_field with context %}
+{% block title %}Choose a new password{% endblock %}
+{% block content %}
+<div class="auth">
+  {% include "partials/_brand_panel.html" %}
+  <section class="auth__form">
+    <div class="auth-card">
+      <h1 class="auth-card__title">Choose a new password</h1>
+      <p class="auth-card__sub">After the reset, every device is logged out and you log in again with the new password.</p>
+
+      {% if errors %}
+      <div class="alert alert--error" role="alert">{{ icon('alert') }}<p>Please fix the highlighted field{{ 's' if errors|length > 1 else '' }} and try again.</p></div>
+      {% endif %}
+
+      <form class="form" method="post" action="{{ url_for('password_reset', token=token) }}" novalidate data-validate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ password_field('new_password', 'New password', error=errors.get('new_password'), meter=True,
+                          autocomplete='new-password', required='required', autofocus='autofocus') }}
+        {{ password_field('confirm_password', 'Confirm new password', error=errors.get('confirm_password'), match='new_password',
+                          autocomplete='new-password', required='required') }}
+        <button type="submit" class="btn btn--primary btn--block">Reset password</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

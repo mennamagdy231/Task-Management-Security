@@ -1,0 +1,31 @@
+{% extends "base_public.html" %}
+{% from "partials/_form_field.html" import field with context %}
+{% block title %}Reset password{% endblock %}
+{% block content %}
+<div class="auth">
+  {% include "partials/_brand_panel.html" %}
+  <section class="auth__form">
+    <div class="auth-card">
+      {% if sent %}
+      <div class="notice__icon notice__icon--info">{{ icon('mail') }}</div>
+      <h1 class="auth-card__title">Check your inbox</h1>
+      <div class="alert alert--info" role="status">{{ icon('info') }}<p>If that account exists, we've sent reset instructions. The link works once and expires in 15 minutes.</p></div>
+      <div class="form__actions">
+        <a class="btn btn--primary" href="{{ url_for('login') }}">Back to log in</a>
+        <a class="btn btn--ghost" href="{{ url_for('password_forgot') }}">Use another e-mail</a>
+      </div>
+      {% else %}
+      <h1 class="auth-card__title">Forgot your password?</h1>
+      <p class="auth-card__sub">Enter your e-mail and we'll send you a link to choose a new one.</p>
+      <form class="form" method="post" action="{{ url_for('password_forgot') }}" novalidate data-validate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ field('email', 'E-mail', type='email', value=email, error=error, autocomplete='username',
+                 maxlength=limits.email, required='required', autofocus='autofocus') }}
+        <button type="submit" class="btn btn--primary btn--block">Send reset link</button>
+      </form>
+      <p class="auth-card__foot">Remembered it? <a class="link" href="{{ url_for('login') }}">Back to log in</a></p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

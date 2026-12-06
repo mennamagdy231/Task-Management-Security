@@ -1,0 +1,14 @@
+{% extends "base_app.html" %}
+{% block title %}Log out{% endblock %}
+{% block content %}
+<section class="notice">
+  <div class="notice__icon notice__icon--info">{{ icon('logout') }}</div>
+  <h1 class="notice__title">Log out of Secure Task Manager?</h1>
+  <p class="notice__text">Your session will be ended on this device.</p>
+  <form class="notice__actions" method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn--primary">Yes, log out</button>
+    <a class="btn btn--secondary" href="{{ url_for('dashboard') }}">Stay logged in</a>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% from "partials/_task_actions.html" import status_buttons, delete_form %}
+{% set view_status = view_status|default('all') %}
+<article class="task-card task-card--{{ task.status }}" data-task-card>
+  <div class="task-card__body">
+    <div class="task-card__meta">
+      <span class="pill pill--{{ task.status }}">{{ task.status_label }}</span>
+      <span class="due{% if task.overdue %} due--overdue{% elif task.due_soon %} due--soon{% endif %}">
+        {{ icon('calendar') }}{% if task.overdue %}Overdue · {% endif %}{% if task.due_date %}Due {{ task.due_date|day }}{% else %}No due date{% endif %}
+      </span>
+    </div>
+    <h3 class="task-card__title"><a href="{{ url_for('task_detail', public_id=task.public_id) }}">{{ task.title }}</a></h3>
+    {% if task.details %}<p class="task-card__details">{{ task.details|truncate(150) }}</p>{% endif %}
+  </div>
+  <div class="task-card__actions">
+    {{ status_buttons(task, view_status) }}
+    <a class="btn btn--ghost btn--sm" href="{{ url_for('task_detail', public_id=task.public_id) }}">{{ icon('eye') }}View</a>
+    <a class="btn btn--ghost btn--sm" href="{{ url_for('task_edit', public_id=task.public_id) }}">{{ icon('edit') }}Edit</a>
+    {{ delete_form(task, view_status) }}
+  </div>
+</article>

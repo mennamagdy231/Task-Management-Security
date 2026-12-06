@@ -1,0 +1,33 @@
+{% extends "base_public.html" %}
+{% from "partials/_form_field.html" import field, password_field with context %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth">
+  {% include "partials/_brand_panel.html" %}
+  <section class="auth__form">
+    <div class="auth-card">
+      <h1 class="auth-card__title">Create your account</h1>
+      <p class="auth-card__sub">It takes less than a minute.</p>
+
+      {% if errors %}
+      <div class="alert alert--error" role="alert">{{ icon('alert') }}<p>Please fix the highlighted field{{ 's' if errors|length > 1 else '' }} and try again.</p></div>
+      {% endif %}
+
+      <form class="form" method="post" action="{{ url_for('register') }}" novalidate data-validate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ field('email', 'E-mail', type='email', value=email, error=errors.get('email'),
+                 autocomplete='username', maxlength=limits.email, required='required',
+                 autofocus='autofocus' if (not errors or errors.get('email')) else none) }}
+        {{ password_field('password', 'Password', error=errors.get('password'), meter=True,
+                          autocomplete='new-password', required='required',
+                          autofocus='autofocus' if (errors.get('password') and not errors.get('email')) else none) }}
+        {{ password_field('confirm_password', 'Confirm password', error=errors.get('confirm_password'), match='password',
+                          autocomplete='new-password', required='required') }}
+        <button type="submit" class="btn btn--primary btn--block">Create account</button>
+        <p class="field__help">By creating an account you agree to use this service responsibly. Your password is hashed with Argon2id and can never be read by anyone.</p>
+      </form>
+      <p class="auth-card__foot">Already have an account? <a class="link" href="{{ url_for('login') }}">Log in</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

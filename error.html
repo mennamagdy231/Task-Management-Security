@@ -1,0 +1,19 @@
+{% extends "base_app.html" if current_user else "base_public.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="notice">
+  <div class="notice__icon notice__icon--{{ 'warning' if code in (429, 503) else 'danger' if code >= 500 else 'info' }}">{{ icon('clock' if code == 429 else 'alert' if code >= 500 else 'info') }}</div>
+  <p class="notice__code">Error {{ code }}</p>
+  <h1 class="notice__title">{{ title }}</h1>
+  <p class="notice__text">{{ message }}</p>
+  <div class="notice__actions">
+    {% if can_retry %}
+    <a class="btn btn--primary" href="{{ retry_url }}" data-retry {% if retry_after %}data-retry-after="{{ retry_after }}"{% endif %}>{{ icon('refresh') }}Try again</a>
+    {% endif %}
+    <a class="btn btn--{{ 'ghost' if can_retry else 'primary' }}" href="{{ url_for('dashboard') if current_user else url_for('index') }}">{{ 'Back to dashboard' if current_user else 'Back to home' }}</a>
+  </div>
+  {% if can_retry %}
+  <p class="notice__tip" aria-live="polite">{{ icon('info') }}<span data-retry-countdown>{% if retry_after %}Please wait about {{ retry_after }} seconds before trying again.{% else %}If the problem continues, wait a minute and try again.{% endif %}</span></p>
+  {% endif %}
+</section>
+{% endblock %}

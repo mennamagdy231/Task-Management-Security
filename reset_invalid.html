@@ -1,0 +1,13 @@
+{% extends "base_public.html" %}
+{% block title %}Reset link not valid{% endblock %}
+{% block content %}
+<section class="notice">
+  <div class="notice__icon notice__icon--warning">{{ icon('clock') }}</div>
+  <h1 class="notice__title">This reset link can't be used</h1>
+  <p class="notice__text">Reset links work only once and expire after 15 minutes. This one is invalid, already used or expired.</p>
+  <div class="notice__actions">
+    <a class="btn btn--primary" href="{{ url_for('password_forgot') }}">Request a new link</a>
+    <a class="btn btn--ghost" href="{{ url_for('login') }}">Back to log in</a>
+  </div>
+</section>
+{% endblock %}

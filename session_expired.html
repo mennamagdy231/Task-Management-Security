@@ -1,0 +1,14 @@
+{% extends "base_public.html" %}
+{% block title %}Session ended{% endblock %}
+{% block content %}
+<section class="notice notice--alert" role="alert">
+  <div class="notice__icon notice__icon--{{ 'danger' if reason == 'revoked' else 'warning' }}">{{ icon('clock' if reason == 'idle' else 'shield') }}</div>
+  <p class="notice__code">Security alert</p>
+  <h1 class="notice__title">Your session has ended for your security</h1>
+  <p class="notice__text">{{ reason_text or "Your session is no longer active. Log in again to continue where you left off." }}</p>
+  <div class="notice__actions">
+    <a class="btn btn--primary" href="{{ url_for('login') }}">Log in again</a>
+  </div>
+  <p class="notice__tip">{{ icon('info') }}<span>Tip: sessions end after a period of inactivity. If you didn't expect this, log in and change your password from the Account page.</span></p>
+</section>
+{% endblock %}

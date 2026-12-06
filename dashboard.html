@@ -1,0 +1,97 @@
+{% extends "base_app.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">{{ greeting }}, {{ name }}</h1>
+    <p class="page-head__sub">Here is where your tasks stand today.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--primary" href="{{ url_for('task_new') }}">{{ icon('plus') }}Create task</a>
+  </div>
+</header>
+
+<section class="stats" aria-label="Task totals">
+  <a class="stat stat--total" href="{{ url_for('tasks') }}">
+    <span class="stat__icon">{{ icon('list') }}</span>
+    <span class="stat__value">{{ counts.all }}</span><span class="stat__label">Total</span>
+  </a>
+  <a class="stat stat--pending" href="{{ url_for('tasks', status='pending') }}">
+    <span class="stat__icon">{{ icon('clock') }}</span>
+    <span class="stat__value">{{ counts.pending }}</span><span class="stat__label">Pending</span>
+  </a>
+  <a class="stat stat--in_progress" href="{{ url_for('tasks', status='in_progress') }}">
+    <span class="stat__icon">{{ icon('play') }}</span>
+    <span class="stat__value">{{ counts.in_progress }}</span><span class="stat__label">In progress</span>
+  </a>
+  <a class="stat stat--done" href="{{ url_for('tasks', status='done') }}">
+    <span class="stat__icon">{{ icon('check-circle') }}</span>
+    <span class="stat__value">{{ counts.done }}</span><span class="stat__label">Completed</span>
+  </a>
+</section>
+
+<section class="card progress-block" aria-label="Completion">
+  <div class="progress-block__head">
+    <h2 class="card__title">Completion</h2>
+    <span class="muted">{{ counts.done }} of {{ counts.all }} done · {{ percent }}%</span>
+  </div>
+  <progress class="progress" max="100" value="{{ percent }}">{{ percent }}%</progress>
+</section>
+
+{% macro task_rows(items, empty) %}
+  {% if items %}
+  <ul class="rowlist">
+    {% for task in items %}
+    <li class="rowlist__item">
+      <a class="link" href="{{ url_for('task_detail', public_id=task.public_id) }}">{{ task.title }}</a>
+      <span class="rowlist__meta">
+        <span class="due{% if task.overdue %} due--overdue{% elif task.due_soon %} due--soon{% endif %}">{% if task.due_date %}{{ task.due_date|day }}{% else %}No due date{% endif %}</span>
+        <span class="pill pill--{{ task.status }}">{{ task.status_label }}</span>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">{{ empty }}</p>
+  {% endif %}
+{% endmacro %}
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">{{ icon('alert') }} Overdue</h2><span class="badge">{{ overdue|length }}</span></div>
+    {{ task_rows(overdue, "Nothing overdue. You're on track.") }}
+  </section>
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">{{ icon('calendar') }} Due soon</h2><span class="badge">{{ due_soon|length }}</span></div>
+    {{ task_rows(due_soon, "No tasks due in the next 7 days.") }}
+  </section>
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">{{ icon('list') }} Recent tasks</h2><a class="link" href="{{ url_for('tasks') }}">View all</a></div>
+    {% if recent %}
+      {{ task_rows(recent, "") }}
+    {% else %}
+      {% with empty_icon='inbox', empty_title='No tasks yet', empty_text='Create your first task to get started.', empty_cta='Create task', empty_href=url_for('task_new') %}
+        {% include "partials/_empty_state.html" %}
+      {% endwith %}
+    {% endif %}
+  </section>
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">{{ icon('shield') }} Recent security activity</h2><a class="link" href="{{ url_for('account') }}">Account</a></div>
+    {% if activity %}
+    <ul class="rowlist">
+      {% for entry in activity %}
+      <li class="rowlist__item">
+        <span>{{ entry.label }}</span>
+        <span class="rowlist__meta">
+          <span class="muted">{{ entry.ts|dt }}</span>
+          <span class="pill pill--{{ 'ok' if entry.success else 'fail' }}">{{ 'OK' if entry.success else 'Failed' }}</span>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No activity recorded yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

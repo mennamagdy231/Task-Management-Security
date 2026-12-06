@@ -1,0 +1,72 @@
+{# Reusable form fields. Import with:
+   {% from "partials/_form_field.html" import field, password_field, textarea_field with context %} #}
+
+{% macro error_text(error) -%}
+  {%- if not error %}{% elif error is string %}{{ error }}{% else %}Password needs: {{ error|join(', ')|lower }}.{% endif -%}
+{%- endmacro %}
+
+{% macro _describedby(name, help) -%}
+  aria-describedby="{% if help %}h-{{ name }} {% endif %}e-{{ name }}"
+{%- endmacro %}
+
+{% macro _foot(name, error, help) %}
+  {% if help %}<p class="field__help" id="h-{{ name }}">{{ help }}</p>{% endif %}
+  <p class="field__error" id="e-{{ name }}" data-error-for="f-{{ name }}" aria-live="polite"{% if not error %} hidden{% endif %}>
+    {{ icon('alert') }}<span data-error-text>{{ error_text(error) }}</span>
+  </p>
+{% endmacro %}
+
+{% macro field(name, label, type='text', value='', error=None, help=None, counter=False) %}
+<div class="field{% if error %} field--invalid{% endif %}">
+  <div class="field__head">
+    <label class="field__label" for="f-{{ name }}">{{ label }}</label>
+    {% if counter %}<span class="field__counter" data-counter-for="f-{{ name }}" aria-hidden="true"></span>{% endif %}
+  </div>
+  <input class="input" id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}"
+         {% if error %}aria-invalid="true"{% endif %} {{ _describedby(name, help) }} {{ kwargs|xmlattr }}>
+  {{ _foot(name, error, help) }}
+</div>
+{% endmacro %}
+
+{% macro textarea_field(name, label, value='', error=None, help=None, counter=False) %}
+<div class="field{% if error %} field--invalid{% endif %}">
+  <div class="field__head">
+    <label class="field__label" for="f-{{ name }}">{{ label }}</label>
+    {% if counter %}<span class="field__counter" data-counter-for="f-{{ name }}" aria-hidden="true"></span>{% endif %}
+  </div>
+  <textarea class="input input--area" id="f-{{ name }}" name="{{ name }}"
+            {% if error %}aria-invalid="true"{% endif %} {{ _describedby(name, help) }} {{ kwargs|xmlattr }}>{{ value }}</textarea>
+  {{ _foot(name, error, help) }}
+</div>
+{% endmacro %}
+
+{# Password inputs never get a value attribute: passwords are never echoed back. #}
+{% macro password_field(name, label, error=None, help=None, meter=False, match=None) %}
+<div class="field{% if error %} field--invalid{% endif %}">
+  <div class="field__head">
+    <label class="field__label" for="f-{{ name }}">{{ label }}</label>
+  </div>
+  <div class="input-group">
+    <input class="input" id="f-{{ name }}" name="{{ name }}" type="password" maxlength="{{ limits.password_max }}"
+           {% if match %}data-match="f-{{ match }}"{% endif %}
+           {% if error %}aria-invalid="true"{% endif %} {{ _describedby(name, help) }} {{ kwargs|xmlattr }}>
+    <button type="button" class="input-group__btn" data-toggle-password="f-{{ name }}" aria-label="Show password" aria-pressed="false">
+      {{ icon('eye', 'eye-on') }}{{ icon('eye-off', 'eye-off') }}
+    </button>
+  </div>
+  {{ _foot(name, error, help) }}
+  {% if meter %}
+  <div class="strength" data-strength-for="f-{{ name }}">
+    <div class="strength__row">
+      <progress class="strength__bar" max="{{ password_rules|length }}" value="0" data-level="0" aria-label="Password strength"></progress>
+      <span class="strength__label" data-strength-label aria-live="polite">Not set</span>
+    </div>
+    <ul class="rules" aria-label="Password requirements">
+      {% for rule_id, rule_label, rule_pattern in password_rules %}
+      <li class="rules__item" data-rule-pattern="{{ rule_pattern }}">{{ icon('check') }}<span>{{ rule_label }}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endmacro %}

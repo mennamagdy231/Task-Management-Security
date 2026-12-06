@@ -1,0 +1,75 @@
+{% extends "base_app.html" %}
+{% from "partials/_form_field.html" import password_field with context %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1 class="page-head__title">Account</h1>
+    <p class="page-head__sub">Your profile, password and recent security activity.</p>
+  </div>
+</header>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">{{ icon('user') }} Profile</h2>
+      <span class="pill pill--{{ 'ok' if current_user.state == 'active' else 'fail' }}">{{ current_user.state|capitalize }}</span></div>
+    <dl class="meta">
+      <dt>E-mail</dt><dd>{{ current_user.email }}</dd>
+      <dt>Member since</dt><dd>{{ current_user.created_at|dt }}</dd>
+      <dt>Last login</dt><dd>{{ current_user.last_login_at|dt }}</dd>
+      <dt>Password changed</dt><dd>{{ current_user.password_changed_at|dt }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">{{ icon('key') }} Active sessions</h2><span class="badge">{{ active_sessions }}</span></div>
+    <p>You are logged in on <strong>{{ active_sessions }}</strong> device{{ 's' if active_sessions != 1 else '' }} or browser{{ 's' if active_sessions != 1 else '' }}, including this one.</p>
+    <p class="muted">Changing your password logs out every other session. Sessions also end automatically when you are inactive.</p>
+    <div class="form__actions">
+      <a class="btn btn--secondary" href="{{ url_for('logout_confirm') }}" data-logout-link>{{ icon('logout') }}Log out</a>
+    </div>
+  </section>
+</div>
+
+<section class="card card--form" id="password">
+  <div class="card__head"><h2 class="card__title">{{ icon('lock') }} Change password</h2></div>
+  {% if errors %}
+  <div class="alert alert--error" role="alert">{{ icon('alert') }}<p>Your password was not changed. Please fix the highlighted field{{ 's' if errors|length > 1 else '' }}.</p></div>
+  {% endif %}
+  <form class="form" method="post" action="{{ url_for('account_password') }}" novalidate data-validate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ password_field('current_password', 'Current password', error=errors.get('current_password'),
+                      autocomplete='current-password', required='required') }}
+    {{ password_field('new_password', 'New password', error=errors.get('new_password'), meter=True,
+                      autocomplete='new-password', required='required') }}
+    {{ password_field('confirm_password', 'Confirm new password', error=errors.get('confirm_password'),
+                      match='new_password', autocomplete='new-password', required='required') }}
+    <div class="form__actions">
+      <button type="submit" class="btn btn--primary">Change password</button>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card__head"><h2 class="card__title">{{ icon('activity') }} Recent activity</h2></div>
+  {% if activity %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">When</th><th scope="col">Action</th><th scope="col">Result</th><th scope="col">IP address</th></tr></thead>
+      <tbody>
+        {% for entry in activity %}
+        <tr>
+          <td>{{ entry.ts|dt }}</td>
+          <td>{{ entry.label }}</td>
+          <td><span class="pill pill--{{ 'ok' if entry.success else 'fail' }}">{{ 'OK' if entry.success else 'Failed' }}</span></td>
+          <td>{{ entry.ip or '–' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No activity recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
